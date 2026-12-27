@@ -1149,8 +1149,10 @@ int r82xx_set_freq(struct r82xx_priv *priv, uint32_t freq)
 		goto err;
 
 	rc = r82xx_set_pll(priv, lo_freq);
-	if (rc < 0 || !priv->has_lock)
+	if (rc < 0)
 		goto err;
+	if (!priv->has_lock)
+		return -1;
 
 	if (is_rtlsdr_blog_v4) {
 		/* determine if notch filters should be on or off notches are turned OFF
