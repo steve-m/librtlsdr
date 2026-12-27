@@ -1701,13 +1701,20 @@ int rtlsdr_close(rtlsdr_dev_t *dev)
 
 int rtlsdr_reset_buffer(rtlsdr_dev_t *dev)
 {
+	int stop, start;
+
 	if (!dev)
 		return -1;
 
-	rtlsdr_write_reg(dev, USBB, USB_EPA_CTL, 0x1002, 2);
-	rtlsdr_write_reg(dev, USBB, USB_EPA_CTL, 0x0000, 2);
+	stop = rtlsdr_write_reg(dev, USBB, USB_EPA_CTL, 0x1002, 2);
+	/* Always try to restart the endpoint, even if the first write failed. */
+	start = rtlsdr_write_reg(dev, USBB, USB_EPA_CTL, 0x0000, 2);
+	if (stop < 0)
+		return stop;
+	if (start < 0)
+		return start;
 
-	return 0;
+	return (stop == 2 && start == 2) ? 0 : LIBUSB_ERROR_IO;
 }
 
 int rtlsdr_read_sync(rtlsdr_dev_t *dev, void *buf, int len, int *n_read)
