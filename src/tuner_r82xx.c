@@ -1403,14 +1403,16 @@ int r82xx_init(struct r82xx_priv *priv)
 	memset(priv->regs, 0, NUM_REGS);
 	rc = r82xx_write(priv, 0x05,
 			 r82xx_init_array, sizeof(r82xx_init_array));
+	if (rc < 0)
+		goto err;
 
 	rc = r82xx_set_tv_standard(priv, 3, TUNER_DIGITAL_TV, 0);
 	if (rc < 0)
 		goto err;
 
 	rc = r82xx_sysfreq_sel(priv, 0, TUNER_DIGITAL_TV, SYS_DVBT);
-
-	priv->init_done = 1;
+	if (!rc)
+		priv->init_done = 1;
 
 err:
 	if (rc < 0)

@@ -1639,10 +1639,13 @@ found:
 		break;
 	}
 
-	if (dev->tuner->init)
-		r = dev->tuner->init(dev);
-
+	r = dev->tuner->init ? dev->tuner->init(dev) : 0;
 	rtlsdr_set_i2c_repeater(dev, 0);
+	if (r) {
+		rtlsdr_close(dev);
+		/* FC2580 reports failure with a positive FUNCTION_ERROR. */
+		return r < 0 ? r : -EIO;
+	}
 
 	*out_dev = dev;
 
