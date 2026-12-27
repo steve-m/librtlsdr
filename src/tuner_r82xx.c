@@ -859,8 +859,10 @@ static int r82xx_set_tv_standard(struct r82xx_priv *priv,
 				return rc;
 
 			rc = r82xx_set_pll(priv, filt_cal_lo * 1000);
-			if (rc < 0 || !priv->has_lock)
+			if (rc < 0)
 				return rc;
+			if (!priv->has_lock)
+				return -1;
 
 			/* Start Trigger */
 			rc = r82xx_write_reg_mask(priv, 0x0b, 0x10, 0x10);
